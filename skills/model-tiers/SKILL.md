@@ -111,4 +111,4 @@ A config problem never stops a run:
 
 Pass model and effort values through as written; the harness is what refuses them. Record every fallback where the caller logs its models, as `<model> (wanted: <tier>, <reason>)`, and an ignored file as `<file> ignored: <reason>`. Repeat both in the final report to the human.
 
-In Claude Code, per-agent effort needs version 2.1.292 or later, and the `CLAUDE_CODE_EFFORT_LEVEL` environment variable overrides it.
+In Claude Code, per-agent effort needs version 2.1.292 or later, and the `CLAUDE_CODE_EFFORT_LEVEL` environment variable overrides it. The desktop app runs its own bundled version, so `claude --version` can name a different one; when the agent tool takes an `effort`, pass it and record no fallback.
