@@ -16,6 +16,7 @@ The folder name must match the `name` field in `SKILL.md`.
 
 | Skill | What it does |
 |---|---|
+| [implement-loop](skills/implement-loop/SKILL.md) | Implements one ticket or a range with one fresh subagent per role, in projects that have an adapter for it. |
 | [model-tiers](skills/model-tiers/SKILL.md) | Labels work `low`, `medium` or `high` and maps each tier to a model and effort, with per-project and per-PC overrides. |
 | [review-decisions](skills/review-decisions/SKILL.md) | A read-only subagent reviews a plan's decisions before you approve them. |
 
@@ -30,13 +31,13 @@ Dependencies on other people's skills are listed in [dependencies.md](dependenci
    Claude Code, Windows (junctions, no admin needed), from the root of this repo:
 
    ```powershell
-   foreach ($s in 'model-tiers', 'review-decisions') { New-Item -ItemType Junction -Path "$env:USERPROFILE\.claude\skills\$s" -Target "$PWD\skills\$s" }
+   foreach ($s in 'implement-loop', 'model-tiers', 'review-decisions') { New-Item -ItemType Junction -Path "$env:USERPROFILE\.claude\skills\$s" -Target "$PWD\skills\$s" }
    ```
 
    Claude Code, macOS / Linux, from the root of this repo:
 
    ```sh
-   for s in model-tiers review-decisions; do ln -s "$PWD/skills/$s" ~/.claude/skills/"$s"; done
+   for s in implement-loop model-tiers review-decisions; do ln -s "$PWD/skills/$s" ~/.claude/skills/"$s"; done
    ```
 
    For other agents, link `skills/<name>` into their skills directory.
@@ -50,3 +51,7 @@ Dependencies on other people's skills are listed in [dependencies.md](dependenci
 5. To use other models on this PC only, copy [model-tiers.example.json](skills/model-tiers/model-tiers.example.json) to `.agents/model-tiers.local.json` in the project and keep the keys you change.
 
 Start a new session afterwards; skills load at session start.
+
+## Use implement-loop in a project
+
+The loop runs only where the project's agent doc (`AGENTS.md` or `CLAUDE.md`) names an **adapter**: one file with the project's paths, Status labels, repos, commit format, worktree setup, data stores and gates. Write the adapter, then point `/implement` and `/implement-spec` at the skill and the adapter from the agent doc.
