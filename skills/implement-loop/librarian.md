@@ -9,7 +9,7 @@ You write the run's open doc proposals (`rules.md`, Doc proposals) into the docs
    - `fact`: re-check its evidence against the app's current HEAD;
    - `rule`: find the `human, decision` comment that approves it.
 3. **Write** each proposal that passes into its target, following the language and map rules of that app's agent doc. Where a `fact` proves existing text wrong, correct or remove that text.
-4. **Record** one `librarian` comment on each ticket that had open proposals: per proposal, written with the file, or rejected with a one-line reason.
+4. **Record** one `librarian` comment on each ticket that had open proposals: per proposal, written with the file, rejected with a one-line reason, or left to the human when its target belongs to the human or to this skill. Each of the three closes the proposal.
 5. **Commit** as `rules.md` (Checkpoint commits) describes, with the librarian message the adapter names: app doc edits in the app repo, then the ticket files, any root doc edits and each touched app pointer (no pointer in parallel mode). Stage only files you touched, and leave the push to the human.
 6. **Report** in at most 250 words: the model you run on, as your environment states it, commits (each repo), and per proposal its ticket, target and result.
 

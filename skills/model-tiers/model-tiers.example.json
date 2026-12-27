@@ -1,5 +1,4 @@
 {
-  "harness": "claude-code",
   "tiers": {
     "claude-code": {
       "low": { "model": "sonnet", "effort": "low" },

@@ -94,7 +94,7 @@ A project ignores `.agents/model-tiers.local.json` in git and keeps `.agents/mod
 
 [`model-tiers.example.json`](model-tiers.example.json) is a full file to copy from. Every key is optional.
 
-- `harness`: which `tiers` entry to use, such as `claude-code` or `codex`. When set, it wins even over the harness you are running in; when absent, use the one you are running in. Entries for other harnesses are ignored.
+- `harness`: which `tiers` entry to use, such as `claude-code` or `codex`. Set it only in the per-PC file; in the project file it would force one harness's models on every PC. When set, it wins even over the harness you are running in; when absent, use the one you are running in. Entries for other harnesses are ignored.
 - `tiers.<harness>.<tier>`: `model` and `effort` for that tier.
 - `roles.<role key>`: a tier for that role, replacing the role default. On `code` or `fix` it also replaces the ticket's tier.
 

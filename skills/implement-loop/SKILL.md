@@ -44,6 +44,7 @@ Work the tickets in scope one at a time, in graph order: the next ticket is the 
 
 1. **Check Status and blockers.**
    - A ticket on the human Status (`rules.md`, Status) is skipped until the human settles what its `Reason:` line names ([Proposals](#proposals)).
+   - A ticket on the end-of-run or done Status with no role marker is finished. A ticket on any Status other than ready, end-of-run, done or human is skipped and reported.
    - If a ticket in its `Blocked by` line has neither the end-of-run nor the done Status, record the ticket as skipped and move on. With `Verify: deferred`, a blocker that waits for the deferred phase counts as done.
    - Before a ticket's first role in this run, run the adapter's gate again when the adapter asks for it per ticket.
 2. **Find the next role** from the last role marker (`rules.md`, Markers):
@@ -53,7 +54,7 @@ Work the tickets in scope one at a time, in graph order: the next ticket is the 
    - `human, decision`: `fix` with the decision prompt, or `code` when the ticket has no `code` marker;
    - `fix`: `verify`, or `review` when the ticket has no `review` marker yet; with `Verify: deferred`, until step 3 of [Deferred verify](#deferred-verify), a ticket whose next role is `verify` waits; move on;
    - `merge`: see `parallel.md`;
-   - `verify` with `Outcome: passed`, `Outcome: passed-static` or `Outcome: blocked`: the ticket is finished; move on;
+   - `verify` with `Outcome: passed`, `Outcome: passed-static` or `Outcome: blocked`: the ticket is finished; move on. On a resumed run, `blocked` leads to `verify` again once the human says the blocker is cleared;
    - `verify` with `Outcome: code-failure`: `fix` with the failed-verify prompt, unless 3 `verify` markers follow the last `review` marker; then the ticket is finished as blocked.
 
    Skip `librarian` markers and `human, decision` comments that answer only `rule` proposals: the marker before them decides.
@@ -69,7 +70,9 @@ Work the tickets in scope one at a time, in graph order: the next ticket is the 
 
 Pass each agent only the ticket number and paths. Facts reach agents through the tracker, `run-context.md` and the docs, never through you.
 
-When the tickets are through, go on to [Final review](#final-review) with `Scope: range`, then to [Deferred verify](#deferred-verify) with `Verify: deferred`, then to [End of run](#end-of-run).
+When the tickets are through, ask the human in one round about every pending proposal, and settle each answered one as [Proposals](#proposals) says. Run its ticket and the dependents it had stopped through the Steps before going on. A proposal the human leaves open stays pending, for the end report.
+
+Then go on to [Final review](#final-review) with `Scope: range`, then to [Deferred verify](#deferred-verify) with `Verify: deferred`, then to [End of run](#end-of-run).
 
 ## Proposals
 
@@ -95,10 +98,10 @@ A final fix writes a `fix` marker on every ticket whose code it changed, so thos
 
 Deferred mode builds once for the whole range. It starts after every ticket in scope has been through the Steps and the Final review, so every ticket is finished, skipped or waiting:
 
-1. **Decision gate.** Collect every open `Decisions for the human` in the range (open until a later `human, decision` marker answers it), every open `rule` proposal (`rules.md`, Doc proposals) and every pending proposal (`rules.md`, Proposals), and ask the human in one round. Write each answer on its ticket as a `human, decision` comment in the human's words, then run that ticket through the Steps until it waits again.
+1. **Decision gate.** Collect every open `Decisions for the human` in the range (open until a later `human, decision` marker answers it), every open `rule` proposal (`rules.md`, Doc proposals), every proposal raised since the last round, and anything the recipes need from the human, such as signing in to the running app. Ask the human in one round. Write each answer on its ticket as a `human, decision` comment in the human's words, settle proposals as [Proposals](#proposals) says, then run those tickets, and any dependents they had stopped, through the Steps until they wait again. When a stopped ticket went on this way, repeat the Final review for the repos it touched.
 2. **Build.** When a ticket in scope touches an app whose recipe has a build section, dispatch one build agent per attempt with the prompt in `verify.md`, at most 3 attempts, from the app HEAD. Record the artifact path, app SHA, fingerprint, fake-secret paths and any build copy under Shared build in `run-context.md`.
 3. **Verify** each waiting ticket in graph order on the shared build. A verify that reports "rebuild needed" leaves no marker, so its ticket still waits.
-4. **Fix** each ticket whose verify ended `code-failure`, in graph order: one `fix` with the failed-verify prompt, unless the 3-verify cap of Steps step 2 finishes it as blocked.
+4. **Fix** each ticket whose verify ended `code-failure` and that is not on the human Status, in graph order: one `fix` with the failed-verify prompt, unless the 3-verify cap of Steps step 2 finishes it as blocked.
 5. **Rebuild.** When step 4 ran a fix, go back to step 3 for those tickets: verify reuses the shared build while its fingerprint matches (`verify.md`, Build). When a verify reported "rebuild needed", go back to step 2 for those tickets only, at most 3 builds per run. Tickets still waiting after that go into the end report.
 
 Then go on to [End of run](#end-of-run).

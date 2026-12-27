@@ -24,7 +24,7 @@ When a skill a role names (`code-review`, `tdd`) is not installed, the role does
 
 Every role appends one dated comment to the ticket under `## Comments`, headed with its marker. Markers and headings are written in the local strings the adapter maps them to, or as they stand here when it maps none; this skill names them by their canonical form:
 
-- `**YYYY-MM-DD (agent, code):**` — states `Base: <sha>` for each repo it touched (HEAD before the work) and the static-check baseline (for example the existing error count).
+- `**YYYY-MM-DD (agent, code):**` — states `Base: <sha>` for each repo it touched (HEAD before the work; when an interrupted `code` already left commits of this ticket, the parent of the first one, and the work continues from them) and the static-check baseline (for example the existing error count).
 - `**YYYY-MM-DD (agent, review):**` — one line pointing at the review file; `To apply: <n>`, the number of must-fix and optional findings together, leaving out decisions for the human; then its `Doc proposals` when it has proposals.
 - `**YYYY-MM-DD (agent, fix):**`
 - `**YYYY-MM-DD (agent, merge):**` — parallel mode only; states `Outcome: merged` or `Outcome: failed` with the reason.

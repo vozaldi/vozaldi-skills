@@ -30,7 +30,7 @@ After the gate and the preflight, which run on the branches the human left check
 
 These replace the "one at a time" order of the Steps in `SKILL.md`; how to find, dispatch and log a role stays the same, with the next-role rules below.
 
-1. **Start** every ticket whose `Blocked by` tickets are all merged, or finished before this run. For each repo it touches, create its worktree and branch from the integration branch tip, prepare the worktree as the adapter says for that app, and dispatch `code`.
+1. **Start** every ticket whose `Blocked by` tickets are all merged, or were on the end-of-run or done Status before this run. For each repo it touches, create its worktree and branch from the integration branch tip, prepare the worktree as the adapter says for that app, and dispatch `code`.
 2. **Run tickets side by side, roles in turn.** Dispatch in the background. A ticket has at most one agent at a time; different tickets overlap freely. Give each agent the tier of its own ticket.
 3. **When an agent finishes**, log it, find the ticket's next role and dispatch it.
 4. **Merge one ticket at a time** across the whole run: queue a ticket whose next role is `merge` while another `merge` agent is running. After each `Outcome: merged`, go back to step 1 for the tickets it unblocked.
@@ -69,7 +69,7 @@ For the `merge` agent. The integration branch only ever receives work that passe
 
 1. **Check the start.** The worktree has no uncommitted changes, and the main checkout is on the integration branch with no merge in progress; run `git merge --abort` on one that an interrupted agent left. When the ticket's branch is already contained in the integration branch, skip to step 5.
 2. **Merge the integration branch tip into the ticket's branch**, in the worktree. Resolve mechanical conflicts, where both sides' intent is clear and compatible. For any other conflict, run `git merge --abort` and fail.
-3. **Check** in the worktree: the app's static check and full test suite, with the commands the adapter gives for a worktree. Compare against the known-failure baseline. On a new failure, keep the merge commit in the ticket's branch for `fix` and fail.
+3. **Check** in the worktree: the app's static check and full test suite, with the commands the adapter gives for a worktree. Skip a suite the Real data rule (`rules.md`) forbids, and say so in the marker. Compare against the known-failure baseline. On a new failure, keep the merge commit in the ticket's branch for `fix` and fail.
 4. **Merge the ticket's branch into the integration branch** in the main checkout, with `--no-ff` and the message the adapter names. This is the only step that changes the integration branch.
 5. **Record.** Append the `merge` marker to the ticket: `Outcome: merged` with the merge commit per repo, or `Outcome: failed` with the reason and what `fix` must do. Every attempt leaves a marker.
 6. **Root commit**, only after `Outcome: merged`: the ticket's tracker files, and those of any ticket stopped unmerged. After a failure they stay uncommitted for the next merge.
@@ -82,7 +82,7 @@ A ticket that touches several repos goes through steps 1 to 3 in every repo befo
 On the integration branch in the main checkout, one agent at a time:
 
 1. **Final review** as in `SKILL.md`, with the integration branch's start SHA as the run base.
-2. **Deferred verify** as in `SKILL.md`. Every fix from here on runs on the integration branch and leads to `verify`.
+2. **Deferred verify** as in `SKILL.md`. Every `fix` of a merged ticket from here on runs on the integration branch and leads to `verify`. An unmerged ticket whose proposal is settled now goes back through [Steps](#steps) above, `merge` included.
 3. **End of run** as in `SKILL.md`. Before the report, clean up: remove the worktree of every merged ticket as the adapter says for that app, then delete its branch with `git branch -d`. Keep the worktree of a ticket that stopped unmerged, and list it.
 4. **Report** also: per repo the integration branch, its start SHA and the branch it was cut from; that the integration branch is not pushed and is still checked out in the main checkout; and that merging it, and then bumping the app pointer, is the human's to do.
 

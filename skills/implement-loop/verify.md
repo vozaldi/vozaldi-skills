@@ -17,7 +17,7 @@ You coordinate the live checks of one ticket. Build agents build (`build.md`), c
 
    With no live or config-only states, skip to step 6.
 2. **Harness.** When the checks need fake data, write the temporary harness the recipe describes. You alone write it; check agents never edit the app.
-3. **Build.** A build serves HEAD while its **fingerprint** matches HEAD's: the recipe's fingerprint command run on HEAD, or the app SHA when the recipe names none. A change outside the fingerprint, such as code a dev build loads from a dev server, keeps the build. When `run-context.md` names a shared build, use it and dispatch no build agent; when its fingerprint differs from HEAD's, keep the plan in the verify file, write no `verify` marker, report "rebuild needed" and stop. Otherwise dispatch one build agent per attempt, passing the previous attempt's summary. Wait for each one (`run_in_background: false` where the harness offers it, its completion notice otherwise), and pass the `model` and `effort` that Models in `run-context.md` gives for the `build` role. A suggested prompt:
+3. **Build.** When the recipe has no build section, skip this step: the running app serves HEAD. A build serves HEAD while its **fingerprint** matches HEAD's: the recipe's fingerprint command run on HEAD, or the app SHA when the recipe names none. A change outside the fingerprint, such as code a dev build loads from a dev server, keeps the build. When `run-context.md` names a shared build, use it and dispatch no build agent; when its fingerprint differs from HEAD's, keep the plan in the verify file, write no `verify` marker, report "rebuild needed" and stop. Otherwise dispatch one build agent per attempt, passing the previous attempt's summary. Wait for each one (`run_in_background: false` where the harness offers it, its completion notice otherwise), and pass the `model` and `effort` that Models in `run-context.md` gives for the `build` role. A suggested prompt:
 
    > You are the **build** agent for `<app>` in the repository root (your current directory). Read `<kit>/build.md` and the recipe `<recipe path>`, then make one build attempt. Previous attempt: `<summary or "none">`.
 
@@ -34,13 +34,13 @@ You coordinate the live checks of one ticket. Build agents build (`build.md`), c
 6. **Record.**
    - Tick the items whose states all passed.
    - Write the `verify` comment with its `Outcome`, the first that applies:
-     - `code-failure`: a state failed as `code`;
-     - `blocked`: a blocker kept a live or config-only state from running;
+     - `code-failure`: a state failed as `code`, or a test or static check from step 1 failed because of the ticket;
+     - `blocked`: a blocker kept a live or config-only state from running, such as a missing sign-in;
      - `passed`: every acceptance criterion is ticked;
-     - `passed-static`: every state that ran passed, but something is left unproven: a human-only state, or a runtime criterion with only static evidence.
+     - `passed-static`: every state that ran passed, but something is left unproven: a human-only state, a runtime criterion with only static evidence, or a criterion whose test suite was not run (`rules.md`, Real data).
 
      With `passed-static`, add an `Unverified:` list: per item the reason it is unproven and the exact steps left. In every case add a summary, a pointer to the verify file, and each failure with its class. The facts worth keeping that your build and check agents reported go in as your own `fact` proposals (`rules.md`, Doc proposals).
-   - Set the end-of-run Status (named in the adapter) on `passed` and `passed-static` only.
+   - Set the end-of-run Status (named in the adapter) on `passed` and `passed-static` only. When you also wrote a proposal, its human Status wins.
    - Clean up as the recipe says, including removing the harness; a shared build stays for the orchestrator.
    - Make the checkpoint commit.
 
