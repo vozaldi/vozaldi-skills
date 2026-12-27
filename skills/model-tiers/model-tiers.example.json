@@ -1,0 +1,31 @@
+{
+  "harness": "claude-code",
+  "tiers": {
+    "claude-code": {
+      "low": { "model": "sonnet", "effort": "low" },
+      "medium": { "model": "sonnet", "effort": "medium" },
+      "high": { "model": "opus", "effort": "high" }
+    },
+    "codex": {
+      "low": { "model": "<codex model>", "effort": "low" },
+      "medium": { "model": "<codex model>", "effort": "medium" },
+      "high": { "model": "<codex model>", "effort": "high" }
+    },
+    "openrouter": {
+      "low": { "model": "<provider/model>", "effort": "low" },
+      "medium": { "model": "<provider/model>", "effort": "medium" },
+      "high": { "model": "<provider/model>", "effort": "high" }
+    }
+  },
+  "roles": {
+    "review": "high",
+    "final-review": "high",
+    "final-fix": "high",
+    "verify": "high",
+    "librarian": "high",
+    "merge": "medium",
+    "build": "low",
+    "check": "low",
+    "preflight": "low"
+  }
+}

@@ -43,7 +43,7 @@ Write `review-dossier.md` to the scratchpad, or to a temp dir if there is no scr
 
 ## Step 3: Spawn the reviewer(s)
 
-Spawn each reviewer as a fresh, read-only subagent on the session model. Use a read-only agent type such as `Plan` if one is available. Otherwise, state in the prompt that the reviewer edits, writes and commits nothing. Pass **only** the dossier path and the prompt below. Passing anything from the conversation would break the reviewer's independence.
+Spawn each reviewer as a fresh, read-only subagent on the `high` tier: resolve its model and effort with the `model-tiers` skill, and pass both when spawning. If that skill is not installed, use the strongest model available. Use a read-only agent type such as `Plan` if one is available. Otherwise, state in the prompt that the reviewer edits, writes and commits nothing. Pass **only** the dossier path and the prompt below. Passing anything from the conversation would break the reviewer's independence.
 
 Use this prompt in single mode. In split mode, give each reviewer only the tests it owns, renumbered, and keep the rest of the prompt unchanged.
 
@@ -80,6 +80,6 @@ Run each reviewer in the background and wait for its result. Never predict or pa
 
 ## Step 4: Report to the user
 
-1. **The report as it came back.** Tidy it for reading with headings, lists and tables, but don't revise it. Keep the same findings, order, severities and claims. In split mode, show the merged list and say which reviewer each finding came from.
+1. **The report as it came back.** Tidy it for reading with headings, lists and tables, but don't revise it. Keep the same findings, order, severities and claims. In split mode, show the merged list and say which reviewer each finding came from. Name the model it ran on, with any tier fallback.
 2. **Your view, separately.** Say which findings you agree with and which you dispute, with evidence for each. Before agreeing with a **blocks** or **wrong result** finding, spot-check it in the repo yourself. Dispute a finding that reopens something the user explicitly approved, or that states a preference rather than a defect, and say why.
 3. Stop there. The user decides which findings to fold in. Only then update the decisions, ADRs or glossary.

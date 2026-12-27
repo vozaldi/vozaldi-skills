@@ -16,24 +16,37 @@ The folder name must match the `name` field in `SKILL.md`.
 
 | Skill | What it does |
 |---|---|
+| [model-tiers](skills/model-tiers/SKILL.md) | Labels work `low`, `medium` or `high` and maps each tier to a model and effort, with per-project and per-PC overrides. |
 | [review-decisions](skills/review-decisions/SKILL.md) | A read-only subagent reviews a plan's decisions before you approve them. |
 
 Dependencies on other people's skills are listed in [dependencies.md](dependencies.md).
 
-## Install a skill
+## Set up a new PC
 
-Link its folder into the agent's skills directory.
+1. Clone this repo.
+2. Install the skills in [dependencies.md](dependencies.md).
+3. Link each skill's folder into the agent's skills directory.
 
-Claude Code, Windows (junction, no admin needed):
+   Claude Code, Windows (junctions, no admin needed), from the root of this repo:
 
-```powershell
-New-Item -ItemType Junction -Path "$env:USERPROFILE\.claude\skills\review-decisions" -Target "D:\codespace\_ai\vozaldi-skills\skills\review-decisions"
-```
+   ```powershell
+   foreach ($s in 'model-tiers', 'review-decisions') { New-Item -ItemType Junction -Path "$env:USERPROFILE\.claude\skills\$s" -Target "$PWD\skills\$s" }
+   ```
 
-Claude Code, macOS / Linux:
+   Claude Code, macOS / Linux, from the root of this repo:
 
-```sh
-ln -s "$PWD/skills/review-decisions" ~/.claude/skills/review-decisions
-```
+   ```sh
+   for s in model-tiers review-decisions; do ln -s "$PWD/skills/$s" ~/.claude/skills/"$s"; done
+   ```
 
-For other agents, link `skills/<name>` into their skills directory.
+   For other agents, link `skills/<name>` into their skills directory.
+4. Add this line to the global agent instructions (`~/.claude/CLAUDE.md` for Claude Code):
+
+   ```
+   When writing tickets, give each a `Tier:` line per the `model-tiers` skill.
+   ```
+
+   It lives there because the `skills` CLI would overwrite an edit to `/to-tickets` on update.
+5. To use other models on this PC only, copy [model-tiers.example.json](skills/model-tiers/model-tiers.example.json) to `.agents/model-tiers.local.json` in the project and keep the keys you change.
+
+Start a new session afterwards; skills load at session start.
